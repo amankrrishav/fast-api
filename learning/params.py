@@ -1,3 +1,5 @@
+from enum import StrEnum
+
 from fastapi import FastAPI
 
 app = FastAPI()  # app is an instance of the FastAPI class
@@ -26,5 +28,31 @@ def read_item(item_id: int, q: str | None = None):
 
 # name has no default, so it's a required query param; skip and limit are optional
 @app.get("/pr/query")
-def query(name: str, skip: int = 0, limit: int = 10):
-    return {"name": name, "skip": skip, "limit": limit}
+def query(name: str, skip: int = 0, limit: int = 10, short: bool = False):
+    return {"name": name, "skip": skip, "limit": limit, "short": short}
+
+#Enum 
+class StatusName(StrEnum):
+    watching = "watching"
+    researching = "researching"
+    bought = "bought"
+    avoided = "avoided"
+
+@app.get("/status/{status_name}")
+def get_status(status_name: StatusName):
+    if status_name is StatusName.watching:
+        return {"status_name": status_name, "message": "He is watching."}
+        
+    if status_name is StatusName.researching:
+        return {"status_name": status_name, "message": "Ongoing Research."}
+
+    if status_name.value == "bought":
+        return {"status_name": status_name, "message": "Bought Already ."}
+    
+    if status_name is StatusName.avoided:    
+        return {"status_name": status_name, "message": "avoided."}    
+
+#path converter    
+@app.get("/file/{file_path:path}")
+def get_path(file_path : str):
+    return {"file_name": file_path} 
