@@ -52,7 +52,15 @@ def get_status(status_name: StatusName):
     if status_name is StatusName.avoided:    
         return {"status_name": status_name, "message": "avoided."}    
 
-#path converter    
+#path converter 
+#    
 @app.get("/file/{file_path:path}")
 def get_path(file_path : str):
     return {"file_name": file_path} 
+
+
+# mix path and query
+
+@app.get("/practice/{category_id}/entries")
+def list_category_entries(category_id: int, status: StatusName | None = None, skip: int = 0, limit: int = 10, q: str | None = None):
+    return {"category_id": category_id, "status": status, "skip": skip, "limit": limit, "q": q}
