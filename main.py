@@ -1,7 +1,8 @@
 from enum import StrEnum
 
-from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi import FastAPI, Query
+from pydantic import BaseModel, AfterValidator
+from typing import Annotated
 
 
 class Status(StrEnum):
@@ -45,7 +46,45 @@ def create_entry(entry: Entry):
     return stored_entry
 
 
+def clean_search(value: str) -> str:
+    value = value.strip()
+    if not value:
+        raise ValueError("search cannot be blank")
+    return value
+    
 # get returns 200 by default
 @app.get("/entries")
-def get_entries():
-    return entries_list
+def get_entries(
+    q: Annotated[
+        str | None,
+        Query(
+            title="Query String",
+            description="This query string needs to match in either symbol or thesis in entry!",
+            alias = "query-string",
+            min_length=1,
+            max_length=50,
+            #pattern="^patterncontext$",
+            deprecated=True, # search replaces query-string, and old clients keep working until you delete the old param
+        ),
+    ]= None,
+    
+    search: Annotated[
+        str | None,
+        Query(
+            title="search",
+            description="This string will search desired symbol or thesis.",
+            min_length=1,
+            max_length=100,
+        ),
+        AfterValidator(clean_search),
+    ]= None,
+):
+     
+    term = search or q
+    if term:
+        term = term.lower()
+        return [
+            entry for entry in entries_list
+            if term in entry.symbol.lower() or term in entry.thesis.lower()
+        ]
+    return entries_list 

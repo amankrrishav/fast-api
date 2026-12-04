@@ -14,12 +14,20 @@ Banking                      <- category
         └── HDFCBANK         <- entry: thesis, buy-below price, risks, status
 ```
 
+## Working so far
+
+Entries are kept in memory for now.
+
+- `POST /entries`: add a stock entry (`symbol`, `thesis`, `status`, and optional `risks`, `category_id`, `buy_below`)
+- `GET /entries`: list all entries or search in `symbol` and `thesis` with `?search=`
+- Query and string validation: `search` enforces length (`1` to `100` chars) and uses `AfterValidator` to trim spaces and reject blank strings; `?query-string=` still works as a deprecated alias
+
 ## Planned features
 
 - Signup and login with hashed passwords and JWT
 - Category and sub-category CRUD (a sub-category is a category with a parent)
-- Entry CRUD with validation (price above 0, status limited to 4 values)
-- Filters and pagination, for example `?status=watching&q=bank&skip=0&limit=10`
+- Remaining entry CRUD (get by id, update, delete) and price validation (`buy_below` above 0)
+- More filters and pagination, for example `?status=watching&search=bank&skip=0&limit=10`
 - Summary endpoint: entries per status, per category
 - Per-user data isolation
 
